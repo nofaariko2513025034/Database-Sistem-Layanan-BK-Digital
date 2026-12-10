@@ -1,0 +1,52 @@
+CREATE DATABASE IF NOT EXISTS bk_digital CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE bk_digital;
+CREATE TABLE IF NOT EXISTS users (
+ id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL, username VARCHAR(80) NOT NULL UNIQUE,
+ password VARCHAR(255) NOT NULL, role ENUM('siswa','guru') NOT NULL, nisn VARCHAR(30) NULL,
+ kelas VARCHAR(40) NULL, phone VARCHAR(30) NULL, email VARCHAR(120) NULL,
+ specialization VARCHAR(120) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS appointments (
+ id INT AUTO_INCREMENT PRIMARY KEY, booking_code VARCHAR(30) NOT NULL UNIQUE, student_id INT NOT NULL,
+ teacher_id INT NOT NULL, method ENUM('Tatap muka','Video call','Obrolan') NOT NULL,
+ appointment_date DATE NOT NULL, appointment_time TIME NOT NULL, topic VARCHAR(180) NOT NULL,
+ description TEXT NOT NULL, status ENUM('Menunggu','Disetujui','Dijadwalkan ulang','Selesai','Ditolak') DEFAULT 'Menunggu',
+ teacher_note TEXT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(student_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(teacher_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS moods (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, mood VARCHAR(30) NOT NULL,
+ note VARCHAR(255) NULL, mood_date DATE NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY unique_student_mood (student_id,mood_date), FOREIGN KEY(student_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS chats (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, teacher_id INT NOT NULL,
+ sender_id INT NOT NULL, message TEXT NOT NULL, is_anonymous TINYINT(1) DEFAULT 0,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(student_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(teacher_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(sender_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS anonymous_reports (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, teacher_id INT NULL,
+ report_code VARCHAR(30) NOT NULL UNIQUE, category VARCHAR(80) NOT NULL, message TEXT NOT NULL,
+ status ENUM('Baru','Ditangani','Selesai') DEFAULT 'Baru', response TEXT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(student_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(teacher_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS records (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, teacher_id INT NOT NULL,
+ appointment_id INT NULL, case_type VARCHAR(100) NOT NULL, summary TEXT NOT NULL,
+ action_plan TEXT NULL, record_date DATE NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(student_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(teacher_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(appointment_id) REFERENCES appointments(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS notifications (
+ id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, title VARCHAR(150) NOT NULL,
+ message TEXT NOT NULL, is_read TINYINT(1) DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

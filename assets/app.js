@@ -1,0 +1,2 @@
+document.querySelectorAll('.mood').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mood').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');const input=document.querySelector('#mood_value');if(input)input.value=btn.dataset.mood;}));
+document.querySelectorAll('[data-confirm]').forEach(el=>el.addEventListener('click',e=>{if(!confirm(el.dataset.confirm))e.preventDefault()}));
